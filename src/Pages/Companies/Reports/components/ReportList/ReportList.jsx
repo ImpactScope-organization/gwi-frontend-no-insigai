@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { getRouteWithParams, ROUTES } from '../../../../../routes'
 import { handleDateFormat } from '../../../../../utils/date'
 import { CategorizedListItemLink } from '../../../../../Components/CategorizedList/CategorizedListItemLink/CategorizedListItemLink'
@@ -6,8 +6,25 @@ import { CategorizedListItemDate } from '../../../../../Components/CategorizedLi
 import { CategorizedListItemTitle } from '../../../../../Components/CategorizedList/CategorizedListItemLink/CategorizedListItemTitle'
 import { CategorizedListItemCategoryContainer } from '../../../../../Components/CategorizedList/CategorizedListItemLink/CategorizedListItemCategoryContainer'
 import { CategorizedListItemCategory } from '../../../../../Components/CategorizedList/CategorizedListItemLink/CategorizedListItemCategory'
+import { useNavigate } from 'react-router-dom'
+import { useAccessContext } from '../../../../../Context/AccessContext'
 
 export const ReportList = ({ data }) => {
+  const { getCompanyRouteByRole, isFreeB2CTier } = useAccessContext()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!data || data?.length === 0) return
+    const report = data[0]
+    if (isFreeB2CTier) {
+      navigate(
+        getRouteWithParams(ROUTES.companies.reports.report.index, {
+          companyId: report?.companyId,
+          reportId: report?.id
+        })
+      )
+    }
+  }, [isFreeB2CTier, getCompanyRouteByRole, navigate])
   return (
     <>
       {!data ||
